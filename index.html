@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nobody Said — daily rare answers</title>
+<meta name="description" content="Nobody Said is a daily word and trivia game: answer six open-ended prompts in 20 seconds each, then bet how rare your answer is among other players. Correct bets multiply your points. It looks like a sonar console in a deep teal cave, with pinging rings that grow louder for common answers. Similar to Krillion, Family Feud in reverse, or a rarity trivia game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade puzzle, calm and deep, like a night watch.
+   IDEA: a sonar console in an underwater cave; every answer is a ping.
+   PICTURE: a big sonar scope whose rings show how loudly your answer echoes.
+   COLOUR and TYPE: abyss teal field, sonar cyan support, coral accent; Sora + Inter.
+   LAYOUT: one centred console; scope on top, prompt and controls beneath; stacks on phones. */
+:root{color-scheme:dark;--bg:#03161d;--deep:#06303b;--panel:#08252e;--line:#14505c;--cy:#46e6d4;--co:#ff7a59;--ink:#e8fbf8;--mut:#93bdb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#0a4350 0%,var(--bg) 60%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Sora,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 8px}
+.logo{font:800 30px/1 Sora,sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--cy);box-shadow:0 0 0 5px #46e6d433,0 0 0 11px #46e6d41a}
+.meta{color:var(--mut);font-size:14px}
+</style>
+<header class="top">
+  <div class="logo"><i></i>Nobody Said</div>
+  <div class="meta" id="meta">Daily ping</div>
+</header>
+
+<style>
+.console{max-width:760px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.housing{background:linear-gradient(180deg,var(--panel),#051c23);border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 80px #0009,inset 0 1px 0 #ffffff14;overflow:hidden}
+.scope{position:relative;height:clamp(220px,42vw,320px);background:radial-gradient(circle at 50% 55%,#0b4a57 0%,#062c36 45%,#03181f 75%);border-bottom:1px solid var(--line);overflow:hidden}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{fill:none;stroke:var(--cy);stroke-width:2;opacity:0;transform-origin:50% 55%;transform-box:view-box}
+.scope.ping .ring{animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.1);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.sweep{transform-origin:400px 176px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scope-label{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:700 clamp(22px,4vw,32px)/1.1 Sora,sans-serif;text-shadow:0 2px 16px #000}
+.scope-sub{position:absolute;left:0;right:0;bottom:-2px;text-align:center;color:var(--mut);font-size:14px;transform:translateY(-4px)}
+.body{padding:clamp(20px,4vw,36px)}
+.step{color:var(--cy);font-weight:600;font-size:14px;margin-bottom:6px}
+.q{font:700 clamp(24px,4.4vw,36px)/1.12 Sora,sans-serif;margin:0 0 18px;text-wrap:balance}
+.timer{height:8px;border-radius:8px;background:#0d3c47;overflow:hidden;margin-bottom:16px}
+.timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--co),var(--cy));transition:width .1s linear}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.inp{flex:1 1 220px;height:54px;border-radius:14px;border:1px solid var(--line);background:#031820;padding:0 16px;font-size:18px}
+.btn{height:54px;padding:0 22px;border-radius:14px;border:0;background:var(--cy);color:#022027;font-weight:700;cursor:pointer;font-family:Sora,sans-serif}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.msg{min-height:24px;margin-top:10px;color:var(--co);font-size:15px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.bets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bet{min-height:104px;border-radius:16px;border:1px solid var(--line);background:#062731;cursor:pointer;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.bet:hover{border-color:var(--cy);background:#083642}
+.bet strong{font:700 17px Sora,sans-serif}
+.bet small{color:var(--mut);font-size:13px;line-height:1.3}
+.bars{display:flex;gap:3px;align-items:flex-end;height:22px}
+.bars span{width:5px;border-radius:2px;background:var(--cy)}
+.bars span.off{background:#1b4b55}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.res div{background:#062731;border:1px solid var(--line);border-radius:14px;padding:12px}
+.res b{display:block;font:700 22px Sora,sans-serif;white-space:nowrap}
+.res span{color:var(--mut);font-size:13px}
+@media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}}
+.list{margin:0 0 18px;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #0f3e48;font-size:15px}
+.list .m{height:8px;border-radius:6px;background:#0d3c47;overflow:hidden}.list .m i{display:block;height:100%;background:var(--cy)}
+.list .p{text-align:right;color:var(--mut);white-space:nowrap}
+.list li.me{color:var(--cy);font-weight:600}
+.h3{font:600 14px Inter,sans-serif;color:var(--mut);margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chips span{padding:5px 10px;border-radius:999px;border:1px dashed #2a7d86;font-size:14px;color:var(--ink)}
+.rules{margin:0 0 20px;padding-left:20px;color:var(--ink)}
+.rules li{margin:4px 0}
+.tierkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 22px}
+@media(max-width:600px){.tierkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tierkey div{background:#062731;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.tierkey b{display:block;font-family:Sora,sans-serif}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+.sum{font:800 clamp(44px,9vw,72px)/1 Sora,sans-serif;color:var(--cy)}
+.recap{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.recap td,.recap th{padding:8px 6px;border-bottom:1px solid #0f3e48;text-align:left}
+.recap th{color:var(--mut);font-weight:500;font-size:13px}
+.recap .n{text-align:right;white-space:nowrap}
+.cmp{margin:18px 0 4px}
+.hist div{display:grid;grid-template-columns:96px minmax(0,1fr) 72px;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.hist .hl{color:var(--mut);white-space:nowrap}.hist .p{text-align:right;color:var(--mut);white-space:nowrap}
+.hist .m{height:10px;border-radius:6px;background:#0d3c47;overflow:hidden}.hist .m i{display:block;height:100%;background:#2a8f97}
+.hist .me .m i{background:var(--co)}.hist .me .hl,.hist .me .p{color:var(--co);font-weight:600}
+.up{margin-top:22px;padding:20px;border-radius:18px;border:1px solid var(--co);background:linear-gradient(160deg,#3a1d17,#08252e 70%)}
+.up h3{font:700 22px Sora,sans-serif;margin:0 0 6px}.up p{margin:0 0 14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--cy);cursor:pointer;padding:4px;min-height:32px;text-decoration:underline}
+.own{margin-top:20px;color:var(--mut);font-size:14px}.own summary{cursor:pointer;min-height:32px}
+code{overflow-wrap:anywhere;color:var(--ink)}
+.meta .score{font:700 20px Sora,sans-serif;color:var(--cy)}
+.tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:-6px 0 18px;padding:12px 14px;border-radius:14px;background:#0a3a44;border:1px solid #2a8f97}
+.tot span{color:var(--mut);font-size:14px}.tot span:first-child{color:var(--ink);font-weight:600}.tot b{font:800 26px Sora,sans-serif;color:var(--cy)}
+pre.share{background:#031820;border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;font:15px/1.5 ui-monospace,monospace;margin:0 0 12px}
+</style>
+<main class="console">
+  <div class="housing">
+    <div class="scope" id="scope">
+      <svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#46e6d4" stop-opacity="0"/><stop offset="1" stop-color="#46e6d4" stop-opacity=".35"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#46e6d4" stop-opacity=".9"/><stop offset="1" stop-color="#46e6d4" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M0 0H800V60C700 90 640 40 560 70S420 50 360 80 220 40 140 70 40 50 0 80Z" fill="#021116"/>
+        <path d="M0 320V250C80 230 150 270 230 250S380 280 470 255 640 270 720 245 790 260 800 255V320Z" fill="#021116"/>
+        <path d="M60 320L90 270L120 320ZM640 320L668 262L700 320ZM300 0L318 52L338 0ZM520 0L534 40L552 0Z" fill="#04212a"/>
+        <g opacity=".22" stroke="#46e6d4" fill="none"><circle cx="400" cy="176" r="60"/><circle cx="400" cy="176" r="120"/><circle cx="400" cy="176" r="180"/><path d="M400 0V320M0 176H800"/></g>
+        <path class="sweep" d="M400 176L620 96A240 240 0 0 1 640 176Z" fill="url(#sw)"/>
+        <g id="rings"></g>
+        <circle cx="400" cy="176" r="26" fill="url(#glow)"/>
+        <circle cx="400" cy="176" r="7" fill="#e8fbf8"/>
+      </svg>
+      <div class="scope-label" id="scopeLabel"></div>
+    </div>
+    <div class="body" id="view"></div>
+  </div>
+  <p class="note" id="crowdNote">Starter crowd: about 1,000 sample answers per prompt (made-up estimates) until real players add up. Answers and scores are counted without names.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const P=[
+["Name a fruit that isn't round","banana=260,pear=120,pineapple=110,strawberry=90,mango=60,lemon=45,watermelon=35,papaya=25,starfruit/carambola=20,avocado=20,dragon fruit/dragonfruit/pitaya=15,plantain=12,fig=10,jackfruit=8,date=8,cucumber=6,durian=6,eggplant/aubergine=5,pepper/bell pepper=4,zucchini/courgette=3,quince=3,okra=2,tamarind=2,soursop=2,kiwano/horned melon=1,cacao pod/cacao=1,buddhas hand=0,pawpaw=0,feijoa=0,bilimbi=0,chayote=0,mamey=0"],
+["Name a country that starts with M","mexico=280,morocco=90,malaysia=70,madagascar=60,mongolia=50,monaco=45,malta=35,maldives=30,mali=25,mozambique=20,myanmar/burma=20,mauritius=15,moldova=12,montenegro=10,mauritania=6,malawi=6,marshall islands=2,micronesia=2"],
+["Name an animal that lives in the ocean","shark=200,whale/blue whale=160,dolphin=150,octopus=80,jellyfish=50,sea turtle/turtle=40,starfish/sea star=40,crab=30,squid=25,seal=25,orca/killer whale=25,fish=20,clownfish=15,stingray/ray/manta ray=15,seahorse=15,lobster=12,narwhal=10,eel/moray eel=8,manatee=8,shrimp=8,urchin/sea urchin=6,walrus=6,tuna=6,krill=5,sea otter=5,penguin=5,coral=4,oyster=4,anglerfish=4,swordfish=4,clam=3,barracuda=3,cuttlefish=3,sea cucumber=2,mantis shrimp=2,dugong=1,vaquita=1,nudibranch=0,sea pen=0,sea butterfly=0"],
+["Name something you'd find in a kitchen","fridge/refrigerator=180,stove=100,oven=90,microwave=80,knife=60,sink=50,toaster=40,spoon=30,fork=25,plate=25,pan/frying pan=25,pot=20,dishwasher=20,blender=15,kettle=12,spatula=12,cutting board/chopping board=10,cup=10,bowl=10,mug=8,sponge=6,whisk=6,colander=4,ladle=4,apron=4,oven mitt=3,grater=3,rolling pin=3,tongs=2,salad spinner=1,mortar and pestle/mortar/pestle=1,mandoline=0,zester=0,trivet=0,cheesecloth=0"],
+["Name a sport played with a ball","soccer=180,basketball=180,football/american football=120,baseball=90,tennis=70,volleyball=45,golf=40,cricket=25,rugby=20,softball=12,table tennis/ping pong=12,bowling=10,pickleball=10,handball=8,lacrosse=8,dodgeball=8,water polo=5,squash=5,polo=4,kickball=4,billiards/pool/snooker=4,racquetball=3,field hockey=3,croquet=2,netball=2,hurling=1,bocce/petanque/boules=1,sepak takraw=0,jai alai=0,korfball=0"],
+["Name a word that rhymes with cat","hat=250,bat=200,rat=150,mat=100,sat=50,fat=40,pat=30,flat=25,that=20,chat=20,splat=10,brat=8,spat=6,gnat=6,vat=5,scat=3,slat=2,drat=2,acrobat=2,tat=1,combat=1,diplomat=1,thermostat=1,format=1,habitat=1,democrat=1,copycat=1,doormat=1,wombat=1,cravat=0,aristocrat=0,laundromat=0,ziggurat=0,autocrat=0"],
+["Name something that's yellow","banana=200,sun=180,lemon=90,school bus/bus=50,sunflower=25,corn=20,cheese=20,taxi/cab=20,rubber duck/duck=20,egg yolk/yolk=10,butter=10,bee=10,mustard=10,canary=8,gold=8,highlighter=6,pencil=6,daffodil=6,dandelion=5,pineapple=5,tennis ball=4,smiley face=3,buttercup=2,turmeric=2,traffic light=2,saffron=1,sulfur=1,goldfinch=1,canola=0,yellowjacket=0"],
+["Name a musical instrument","guitar=250,piano=230,drums/drum=130,violin=110,flute=60,trumpet=50,saxophone/sax=45,cello=20,clarinet=20,harp=15,bass/bass guitar=12,ukulele=12,trombone=10,harmonica=8,tuba=6,accordion=6,xylophone=6,banjo=5,keyboard=5,oboe=4,triangle=4,tambourine=4,bagpipes=4,french horn/horn=4,sitar=3,viola=3,mandolin=3,organ=3,bassoon=2,didgeridoo=2,kazoo=2,theremin=1,tabla=1,marimba=1,glockenspiel=1,harpsichord=1,ocarina=1,piccolo=1,erhu=0,hurdy gurdy=0,oud=0,kalimba=0"],
+["Name a vegetable that's green","broccoli=280,lettuce=90,spinach=90,cucumber=50,peas/pea=50,celery=40,green beans/string beans=30,kale=30,asparagus=25,zucchini/courgette=20,cabbage=20,brussels sprouts=20,green pepper/bell pepper=12,avocado=8,artichoke=6,okra=4,bok choy=4,leek=3,edamame=3,arugula/rocket=3,scallion/green onion/spring onion=3,chard/swiss chard=2,collard greens/collards=2,jalapeno=2,watercress=1,kohlrabi=1,fennel=1,tomatillo=1,snow peas=1,romanesco=0,endive=0,sorrel=0,fiddlehead=0"],
+["Name a bird that can't fly","penguin=420,ostrich=230,emu=110,kiwi=80,dodo=60,chicken=35,cassowary=20,turkey=10,rhea=6,kakapo=5,takahe=1,moa=1,great auk=1,steamer duck=0,flightless cormorant/galapagos cormorant=0,weka=0,elephant bird=0"],
+["Name a famous painter","van gogh/vincent van gogh=280,picasso/pablo picasso=200,da vinci/leonardo/leonardo da vinci=150,monet/claude monet=70,michelangelo=60,rembrandt=40,dali/salvador dali=40,frida kahlo/kahlo=35,warhol/andy warhol=25,bob ross=20,matisse=12,vermeer=10,klimt=8,raphael=8,pollock/jackson pollock=8,renoir=8,banksy=8,munch/edvard munch=6,okeeffe/georgia okeeffe=6,cezanne=5,botticelli=5,basquiat=5,goya=4,magritte=4,degas=4,caravaggio=4,manet=3,hokusai=3,kandinsky=3,rothko=3,seurat=2,hopper/edward hopper=2,turner=2,velazquez=2,el greco=2,bosch/hieronymus bosch=2,haring/keith haring=2,gentileschi/artemisia gentileschi=1,schiele=1,bruegel=1,hilma af klint=0,sorolla=0"],
+["Name a breakfast food","eggs=200,pancakes=180,bacon=110,cereal=90,waffles=60,toast=60,oatmeal/porridge=40,french toast=25,bagel=25,yogurt=20,sausage=20,muffin=10,croissant=10,hash browns=10,omelette/omelet=10,granola=8,grits=5,breakfast burrito/burrito=5,smoothie=4,avocado toast=4,biscuits=4,donut/doughnut=4,eggs benedict=3,crepes=3,congee=1,shakshuka=1,dosa=1,idli=1,poha=1,paratha=1,chilaquiles=1,scone=1,quiche=1,kippers=0,natto=0,menemen=0"],
+["Name a dog breed","labrador/lab/labrador retriever=200,golden retriever=170,german shepherd=110,poodle=70,bulldog=50,chihuahua=50,beagle=45,husky/siberian husky=40,pug=35,dachshund/wiener dog/sausage dog=35,corgi=30,rottweiler=20,pit bull=20,boxer=15,great dane=15,border collie=12,dalmatian=12,french bulldog/frenchie=12,shih tzu=10,yorkie/yorkshire terrier=10,doberman=10,greyhound=6,saint bernard/st bernard=6,pomeranian=6,collie=5,bernese mountain dog=5,shiba inu/shiba=5,maltese=4,samoyed=4,basset hound=4,cocker spaniel=4,schnauzer=4,akita=3,bloodhound=3,newfoundland=2,afghan hound=2,whippet=2,weimaraner=2,vizsla=1,basenji=1,xoloitzcuintli/xolo=0,otterhound=0,komondor=0,puli=0,lagotto romagnolo=0,catahoula=0"],
+["Name a US state","california=160,texas=150,florida=90,new york=90,alaska=40,hawaii=40,ohio=30,washington=25,arizona=20,colorado=20,georgia=18,illinois=15,michigan=15,new jersey=15,alabama=12,pennsylvania=12,kansas=10,louisiana=10,massachusetts=10,minnesota=10,nevada=10,north carolina=10,oregon=10,tennessee=10,arkansas=8,idaho=8,indiana=8,iowa=8,kentucky=8,maine=8,mississippi=8,missouri=8,montana=8,utah=8,virginia=8,wisconsin=8,connecticut=6,maryland=6,nebraska=6,new mexico=6,oklahoma=6,south carolina=5,vermont=5,delaware=4,new hampshire=4,rhode island=4,wyoming=4,north dakota=3,south dakota=3,west virginia=3"]
+];
+const TIERS=[
+ {k:"loud",n:"Loud",d:"8%+ said it",ic:"🔊",bars:4,base:20},
+ {k:"faint",n:"Faint",d:"2–8% said it",ic:"🔉",bars:3,base:50},
+ {k:"whisper",n:"Whisper",d:"Under 2%",ic:"🔈",bars:2,base:100},
+ {k:"silent",n:"Silent",d:"Nobody else",ic:"🔇",bars:0,base:200}
+];
+const N=6,SECS=20;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"").replace(/ /g,"");
+const dpl=k=>k.length>3&&k.endsWith("s")?k.slice(0,-1):k;
+const cap=s=>s.replace(/\b[a-z]/g,c=>c.toUpperCase());
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+
+// parse prompts into answer tables + lookup indexes
+const Q=P.map(([text,raw],i)=>{
+  const ans=[],idx=new Map();
+  raw.split(",").forEach(e=>{const[names,w]=e.split("=");const al=names.split("/");const c=cap(al[0]);ans.push({c,w:+w});
+    al.forEach(a=>{const k=norm(a);idx.set(k,c);idx.set(dpl(k),c)})});
+  return{id:"p"+i,text,ans,idx,total:ans.reduce((s,a)=>s+a.w,0)};
+});
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function match(q,input){
+  const k=norm(input);if(!k)return null;
+  for(const t of[k,dpl(k),k.replace(/es$/,"")])if(q.idx.has(t))return q.idx.get(t);
+  if(k.length<5)return null;
+  const max=k.length>=9?2:1,hits=new Set();
+  for(const[key,c]of q.idx)if(Math.abs(key.length-k.length)<=max&&lev(k,key)<=max)hits.add(c);
+  return hits.size===1?[...hits][0]:null; // typo fixes only when unambiguous
+}
+
+// daily pick
+function rng(seed){let h=1779033703^seed.length;for(const ch of seed){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function pick(seed){const r=rng(seed),a=Q.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,N).map(i=>Q[i])}
+
+// storage (per viewer convenience)
+const LS="echo:"+TODAY;
+const load=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const save=s=>{try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}};
+
+// shared crowd (db) — other players' answers for today
+// ===== SETUP: fill these in (see README.md) =====
+const CFG={
+  SUPABASE_URL:"https://YOUR-PROJECT.supabase.co",   // Supabase > Project Settings > API
+  SUPABASE_ANON_KEY:"YOUR-ANON-PUBLIC-KEY",           // the "anon public" key (safe to publish)
+  PAY_URL:"https://buy.stripe.com/5kQbJ3ebYgQ52xI4rpcEw01",
+  PRICE:"$3.99"
+};
+const PAY_URL=CFG.PAY_URL,PRICE=CFG.PRICE;
+let db=null,uid=null,email=null,real={},realPlayers=0,scores=[],member=false,owner=false,screen="";
+function countsFor(q){
+  const m=new Map(q.ans.map(a=>[a.c,a.w]));let tot=q.total;
+  const r=real[q.id]||{};
+  for(const c in r){if(m.has(c)){m.set(c,m.get(c)+r[c]);tot+=r[c]}}
+  return{m,tot};
+}
+function tierOf(cnt,tot){if(cnt<=0)return 3;const s=cnt/tot;return s>=.08?0:s>=.02?1:2}
+// today's answers and scores from other players (no names)
+async function refreshStats(){
+  if(!db)return;
+  const{data,error}=await db.from("day_plays").select("answers,score,mine").eq("day",TODAY);
+  if(error||!data)return;
+  const agg={},sc=[];let n=0;
+  data.forEach(row=>{if(row.mine)return;const a=row.answers;if(!a||typeof a!=="object")return;n++;
+    if(typeof row.score==="number")sc.push(Math.max(0,Math.min(2400,row.score)));
+    for(const pid in a){const q=Q.find(x=>x.id===pid);if(!q)continue;const c=q.ans.find(x=>x.c===a[pid]);if(!c)continue;
+      (agg[pid]=agg[pid]||{})[c.c]=((agg[pid]||{})[c.c]||0)+1}});
+  real=agg;realPlayers=n;scores=sc;
+  $("crowdNote").textContent=`Crowd today: about 1,000 sample answers per prompt (made-up estimates) plus ${n} real player${n===1?"":"s"}. Answers and scores are counted without names.`;
+  if(screen==="end")compare();
+}
+async function checkMember(){
+  if(!db)return false;
+  const{data}=await db.from("members").select("id").limit(1);
+  const was=member;member=!!(data&&data.length);if(member!==was)rerender();return member;
+}
+async function pollPaid(){
+  $("crowdNote").textContent="Confirming your payment…";
+  for(let i=0;i<12;i++){if(await checkMember()){$("crowdNote").textContent="Unlimited is on. Thanks for your support!";return}await new Promise(r=>setTimeout(r,3000))}
+  $("crowdNote").textContent="Payment received but not confirmed yet. Reload in a minute, or use \"I've paid, check again\".";
+}
+(async()=>{
+  try{
+    if(!window.supabase||CFG.SUPABASE_URL.includes("YOUR-"))return;
+    db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+    let{data:{session}}=await db.auth.getSession();
+    if(!session){const r=await db.auth.signInAnonymously();session=r.data.session}
+    if(!session){db=null;return}
+    uid=session.user.id;email=session.user.email||null;
+    const paid=new URLSearchParams(location.search).has("paid");
+    if(paid)history.replaceState(null,"",location.pathname);
+    await checkMember();refreshStats();rerender();
+    if(paid&&!member)pollPaid();
+  }catch(e){db=null}
+})();
+function rerender(){if(screen==="intro")intro();else if(screen==="end")end()}
+let writing=Promise.resolve();
+function share(){
+  if(!db||!uid||state.practice)return;
+  const a={};state.res.forEach(r=>{if(r.c)a[r.pid]=r.c});
+  const row={day:TODAY,user_id:uid,answers:a,score:state.done?state.res.reduce((s,r)=>s+r.pts,0):null};
+  writing=writing.then(()=>db.from("plays").upsert(row)).then(()=>{if(state.done)refreshStats()}).catch(()=>{});
+}
+
+// scope picture
+function scope(bars,label,ping){
+  $("rings").innerHTML=Array.from({length:bars},(_,i)=>`<circle class="ring" cx="400" cy="176" r="200" style="animation-delay:${i*.45}s"/>`).join("");
+  $("scope").classList.toggle("ping",!!ping);$("scopeLabel").textContent=label||"";
+}
+const barsHTML=n=>`<span class="bars">${[8,13,18,22].map((h,i)=>`<span class="${i<n?"":"off"}" style="height:${h}px"></span>`).join("")}</span>`;
+
+// game state
+let state=load()||{day:TODAY,i:0,res:[],done:false};
+let qs=pick(TODAY),timer=null;
+const V=()=>$("view");
+
+const canExtra=()=>member||owner;
+const total=()=>state.res.reduce((s,r)=>s+r.pts,0);
+function hud(){const el=$("meta");if(screen==="intro"){el.textContent=`Daily ping · ${TODAY}`;return}
+  el.innerHTML=`<span class="score">${total()}</span> pts · ${Math.min(state.i,N)}/${N} done`}
+const newExtra=()=>{state={day:TODAY,i:0,res:[],done:false,practice:true};qs=pick(TODAY+Math.random());ask()};
+function intro(){
+  screen="intro";
+  scope(3,"Every answer is a ping",true);
+  hud();
+  if(state.done&&!state.practice)return end();
+  V().innerHTML=`
+  <h1 style="font-size:clamp(30px,5vw,44px);margin-bottom:12px">Find the answer nobody else hears</h1>
+  <ol class="rules">
+    <li>Six prompts a day. You get ${SECS} seconds to type one valid answer.</li>
+    <li>Then bet how rare it is. A right bet doubles your points.</li>
+    <li>Bet rarer than it really is and you keep only a quarter.</li>
+  </ol>
+  <div class="tierkey">${TIERS.map(t=>`<div>${barsHTML(t.bars)}<b>${t.n} · ${t.base}</b>${t.d}</div>`).join("")}</div>
+  <div class="row"><button class="btn" id="go">${state.i>0?`Resume ping (${state.i}/${N})`:"Start today's ping"}</button>${canExtra()?`<button class="btn ghost" id="ex">Extra game</button>`:""}</div>
+  <p class="note">${canExtra()?"Unlimited is on: play as many extra games as you like.":`Free: one game a day. Unlimited games: ${PRICE}.`}</p>${ownerPanel()}`;
+  $("go").onclick=()=>{state.practice=false;qs=pick(TODAY);ask()};
+  if($("ex"))$("ex").onclick=newExtra;
+  bindOwner();
+}
+
+function ask(){
+  screen="ask";hud();refreshStats();const q=qs[state.i];scope(1,"",true);
+  V().innerHTML=`<div class="step">Prompt ${state.i+1} of ${N}${state.practice?" · extra game":""}</div>
+  <h2 class="q">${esc(q.text)}</h2>
+  <div class="timer"><b id="tb"></b></div>
+  <form class="row" id="f"><input class="inp" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn">Ping</button></form>
+  <div class="msg" id="msg"></div>`;
+  const inp=$("in");inp.focus();
+  const t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{const left=SECS-(Date.now()-t0)/1000;$("tb").style.width=Math.max(0,left/SECS*100)+"%";
+    $("scopeLabel").textContent=Math.ceil(Math.max(0,left))+"s";if(left<=0){clearInterval(timer);finish(q,null)}},100);
+  $("f").onsubmit=e=>{e.preventDefault();const c=match(q,inp.value);
+    if(!c){$("msg").textContent=inp.value.trim()?"No echo — not on our list. Try another.":"";inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");inp.select();return}
+    clearInterval(timer);bet(q,c)};
+}
+
+function bet(q,c){
+  scope(0,c,false);
+  V().innerHTML=`<div class="step">Prompt ${state.i+1} of ${N}</div>
+  <h2 class="q">How rare is “${esc(c)}”?</h2>
+  <div class="bets">${TIERS.map((t,i)=>`<button class="bet" data-i="${i}">${barsHTML(t.bars)}<strong>${t.n}</strong><small>${t.d}</small></button>`).join("")}</div>`;
+  V().querySelectorAll(".bet").forEach(b=>b.onclick=()=>finish(q,c,+b.dataset.i));
+  V().querySelector(".bet").focus();
+}
+
+function finish(q,c,b){
+  const {m,tot}=countsFor(q);let r;
+  if(!c){r={pid:q.id,q:q.text,c:null,bet:null,tier:null,pts:0,share:0}}
+  else{const cnt=m.get(c)||0,ti=tierOf(cnt,tot),base=TIERS[ti].base;
+    const mult=b===ti?2:b>ti?.25:1;r={pid:q.id,q:q.text,c,bet:b,tier:ti,pts:Math.round(base*mult),share:cnt/tot}}
+  state.res.push(r);state.i++;if(state.i>=N)state.done=true;if(!state.practice){save(state);share()}
+  reveal(q,r,m,tot);
+}
+
+function reveal(q,r,m,tot){
+  screen="reveal";hud();
+  const top=[...m].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const silent=[...m].filter(([,v])=>v===0).map(([k])=>k).slice(0,6);
+  if(r.c){const t=TIERS[r.tier];scope(t.bars,r.tier===3?"No echo. Nobody said it.":`${t.n} echo`,t.bars>0)}
+  else scope(0,"Time's up",false);
+  const betTxt=r.c?(r.bet===r.tier?"Right bet ×2":r.bet>r.tier?"Overbet ×¼":"Safe bet ×1"):"No answer";
+  V().innerHTML=`<div class="step">Prompt ${state.i} of ${N}</div>
+  <h2 class="q">${esc(q.text)}</h2>
+  <div class="res">
+    <div><span>Your answer</span><b>${r.c?esc(r.c):"—"}</b></div>
+    <div><span>Crowd share</span><b>${r.c?(r.share*100).toFixed(r.share<.01?1:0)+"%":"—"}</b></div>
+    <div><span>${betTxt}</span><b>+${r.pts} pts</b></div>
+  </div>
+  <div class="tot"><span>Overall score</span><b>${total()}</b><span>after ${state.i} of ${N} · best possible 2,400</span></div>
+  <p class="h3">Loudest answers</p>
+  <ul class="list">${top.map(([k,v])=>`<li class="${k===r.c?"me":""}"><span>${esc(k)}</span><span class="m"><i style="width:${Math.max(2,v/top[0][1]*100)}%"></i></span><span class="p">${(v/tot*100).toFixed(0)}%</span></li>`).join("")}</ul>
+  ${silent.length?`<p class="h3">Silent answers nobody gave</p><div class="chips">${silent.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}
+  <div class="row"><button class="btn" id="nx">${state.i>=N?"See results":"Next prompt"}</button></div>`;
+  $("nx").focus();$("nx").onclick=()=>state.i>=N?end():ask();
+}
+
+function end(){
+  screen="end";hud();
+  const tot=state.res.reduce((s,r)=>s+r.pts,0),right=state.res.filter(r=>r.c&&r.bet===r.tier).length;
+  scope(right,right>=4?"Sharp ear":"Surfaced",right>0);
+  const grid=state.res.map(r=>r.c?TIERS[r.bet].ic+(r.bet===r.tier?"✅":"❌"):"⏱️").join(" ");
+  const txt=`Nobody Said ${TODAY}${state.practice?" (extra game)":""} · ${tot} pts\n${grid}`;
+  const next=new Date(now);next.setHours(24,0,0,0);const hrs=Math.max(0,Math.ceil((next-Date.now())/36e5));
+  V().innerHTML=`<div class="step">${state.practice?"Extra game":"Today's ping"} complete</div>
+  <p class="h3" style="margin:4px 0 0">Overall score</p><div class="sum">${tot}</div><p style="margin:6px 0 0;color:var(--mut)">points · ${right} of ${N} bets right · best possible 2,400</p>
+  <div id="cmp"></div>
+  <table class="recap"><thead><tr><th>Prompt</th><th>Answer</th><th>Bet → actual</th><th class="n">Pts</th></tr></thead><tbody>
+  ${state.res.map(r=>`<tr><td>${esc(r.q)}</td><td>${r.c?esc(r.c):"—"}</td><td>${r.c?TIERS[r.bet].n+" → "+TIERS[r.tier].n:"—"}</td><td class="n">${r.pts}</td></tr>`).join("")}
+  </tbody></table>
+  <pre class="share" id="sh">${esc(txt)}</pre>
+  <div class="row"><button class="btn" id="cp">Copy result</button>${canExtra()?`<button class="btn ghost" id="ex">Play another</button>`:""}${state.practice?`<button class="btn ghost" id="bk">Today's results</button>`:""}</div>
+  <p class="note">${state.practice?"Extra games use random prompts and aren't ranked.":`New prompts in about ${hrs} hour${hrs===1?"":"s"}.`}</p>
+  ${canExtra()?"":upgradeCard()}${ownerPanel()}`;
+  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("cp").textContent="Copied"}catch(e){$("cp").textContent="Select the text above"}};
+  if($("ex"))$("ex").onclick=newExtra;
+  if($("bk"))$("bk").onclick=()=>{state=load()||{day:TODAY,i:0,res:[],done:false};intro()};
+  bindUpgrade();bindOwner();compare();
+}
+
+// how you did vs other players today (daily game only)
+function compare(){
+  const el=$("cmp");if(!el)return;
+  if(state.practice){el.innerHTML="";return}
+  const me=state.res.reduce((s,r)=>s+r.pts,0),n=scores.length;
+  if(!db){el.innerHTML=`<p class="note">Player rankings show up when you're signed in.</p>`;return}
+  if(!n){el.innerHTML=`<div class="cmp"><p class="h3">Versus other players</p><p style="margin:0">You're the first to finish today. Check back later to see how you rank.</p></div>`;return}
+  const lower=scores.filter(x=>x<me).length,same=scores.filter(x=>x===me).length,higher=n-lower-same;
+  const pct=Math.round((lower+same/2)/n*100),avg=Math.round(scores.reduce((a,b)=>a+b,0)/n),best=Math.max(...scores);
+  const B=[0,400,800,1200,1600,2000],cnt=B.map((lo,i)=>scores.filter(x=>x>=lo&&(i===5?x<=2400:x<B[i+1])).length);
+  const mb=Math.min(5,Math.floor(me/400)),mx=Math.max(1,...cnt);
+  el.innerHTML=`<div class="cmp"><p class="h3">Versus ${n} other player${n===1?"":"s"} today</p>
+  <div class="res"><div><span>Better than</span><b>${pct}%</b></div><div><span>Your rank</span><b>#${higher+1} of ${n+1}</b></div><div><span>Average · best</span><b>${avg} · ${best}</b></div></div>
+  <div class="hist">${cnt.map((c,i)=>`<div class="${i===mb?"me":""}"><span class="hl">${B[i]}${i===5?"+":"–"+(B[i+1]-1)}</span><span class="m"><i style="width:${c/mx*100}%"></i></span><span class="p">${c}${i===mb?" · you":""}</span></div>`).join("")}</div></div>`;
+}
+
+function upgradeCard(){
+  let href="";
+  if(PAY_URL&&uid){const u=new URL(PAY_URL);u.searchParams.set("client_reference_id",uid);if(email)u.searchParams.set("prefilled_email",email);href=u.toString()}
+  return `<div class="up"><h3>Want another game?</h3>
+  <p>Free players get one game a day. Unlimited lets you play as many extra games as you like for ${PRICE}, one time.</p>
+  <div class="row">${href?`<a class="btn" href="${esc(href)}">Unlock unlimited · ${PRICE}</a>`:`<button class="btn" disabled>Unlock unlimited · ${PRICE}</button>`}<button class="btn ghost" id="chk">I've paid, check again</button></div>
+  <p class="note" id="upmsg">${href?"You'll come back here after checkout and unlimited turns on by itself.":"Checkout is unavailable right now."}</p>
+  <details class="own"><summary>Paid on another device? Sign in with the email you used at checkout</summary>
+  <form class="row" id="rf" style="margin-top:10px"><input class="inp" id="rem" type="email" required placeholder="you@example.com" aria-label="Email"><button class="btn ghost">Email me a link</button></form><p class="note" id="rmsg"></p></details></div>`;
+}
+function bindUpgrade(){
+  if($("chk"))$("chk").onclick=async()=>{if(!db)return;$("upmsg").textContent="Checking…";
+    try{if(!(await checkMember()))$("upmsg").textContent="No confirmed payment yet. It can take a minute after checkout."}catch(e){$("upmsg").textContent="Couldn't check right now. Try again shortly."}};
+  if($("rf"))$("rf").onsubmit=async e=>{e.preventDefault();if(!db)return;const em=$("rem").value.trim();
+    const{error}=await db.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin}});
+    $("rmsg").textContent=error?"Couldn't send the link. Check the address and try again.":"Check your email for a sign-in link, then open it on this device."};
+}
+function ownerPanel(){return ""}
+function bindOwner(){}
+
+intro();
+}
+</script>
+</body>
+</html>
