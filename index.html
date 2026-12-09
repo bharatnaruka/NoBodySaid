@@ -199,8 +199,8 @@ const save=s=>{try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}};
 // shared crowd (db) — other players' answers for today
 // ===== SETUP: fill these in (see README.md) =====
 const CFG={
-  SUPABASE_URL:"https://YOUR-PROJECT.supabase.co",   // Supabase > Project Settings > API
-  SUPABASE_ANON_KEY:"YOUR-ANON-PUBLIC-KEY",           // the "anon public" key (safe to publish)
+  SUPABASE_URL:"https://gljpdbgbmhkevsewsjoc.supabase.co/rest/v1",   // Supabase > Project Settings > API
+  SUPABASE_ANON_KEY:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsanBkYmdibWhrZXZzZXdzam9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3Nzc0NjUsImV4cCI6MjExMjM1MzQ2NX0.1aX5w--nOSjs8mdlE0GenJaneEVfpnrwgNe9IjagfsM",           // the "anon public" key (safe to publish)
   PAY_URL:"https://buy.stripe.com/5kQbJ3ebYgQ52xI4rpcEw01",
   PRICE:"$3.99"
 };
